@@ -1,0 +1,368 @@
+Great. Now we do **STEP 7 — Enable HTTPS on the Frontend Load Balancer**.
+
+This step will attach the certificate from
+AWS Certificate Manager
+to the **frontend load balancer** created in
+AWS Application Load Balancer.
+
+After this step, users will be able to access:
+
+```
+https://hello.vihangam.city
+```
+
+securely.
+
+---
+
+# STEP 7.1 — Open Load Balancers
+
+1. Go to AWS console search.
+2. Search:
+
+```
+EC2
+```
+
+3. Open **Amazon EC2**.
+4. Left sidebar → scroll to:
+
+```
+Load Balancing
+```
+
+5. Click:
+
+```
+Load Balancers
+```
+
+You should see:
+
+```
+frontend-alb
+backend-alb
+```
+
+---
+
+# STEP 7.2 — Select Frontend ALB
+
+Click:
+
+```
+frontend-alb
+```
+
+Open the tab:
+
+```
+Listeners and rules
+```
+
+You will currently see:
+
+```
+HTTP : 80
+Forward → frontend-target-group
+```
+
+---
+
+# STEP 7.3 — Add HTTPS Listener
+
+Click:
+
+```
+Add listener
+```
+
+Configure exactly like this.
+
+### Protocol
+
+```
+HTTPS
+```
+
+### Port
+
+```
+443
+```
+
+---
+
+# STEP 7.4 — Attach Certificate
+
+Under **Default SSL/TLS certificate**:
+
+Select:
+
+```
+From ACM
+```
+
+Choose the certificate:
+
+```
+hello.vihangam.city
+```
+
+(the one created earlier)
+
+---
+
+# STEP 7.5 — Forward Action
+
+Under **Default action** select:
+
+```
+Forward to target group
+```
+
+Choose:
+
+```
+frontend-target-group
+```
+
+---
+
+# STEP 7.6 — Save
+
+Click:
+
+```
+Add
+```
+
+Now the frontend ALB will have **two listeners**.
+
+```
+HTTP : 80
+HTTPS : 443
+```
+
+---
+
+# STEP 7.7 — (Important) Redirect HTTP → HTTPS
+
+Still inside **Listeners and rules**.
+
+Click:
+
+```
+HTTP : 80
+```
+
+Click:
+
+```
+Edit rules
+```
+
+Change action from **Forward** to:
+
+```
+Redirect
+```
+
+Configure:
+
+```
+Protocol: HTTPS
+Port: 443
+Status code: HTTP_301
+```
+
+Save.
+
+Now traffic will automatically redirect:
+
+```
+http://hello.vihangam.city
+        ↓
+https://hello.vihangam.city
+```
+
+---
+
+# What Your Traffic Flow Now Looks Like
+
+```
+User
+   │
+HTTPS
+   ▼
+frontend-alb
+   │
+HTTP
+   ▼
+frontend-target-group
+   │
+   ├ frontend-1
+   └ frontend-2
+```
+
+Your backend remains **HTTP only**, as planned.
+
+```
+client.go
+   │
+HTTP
+   ▼
+backend-alb
+   │
+   ├ backend-server-1
+   └ backend-server-2
+```
+
+---
+
+# Step 7 Completion Check
+
+In **Load Balancers → frontend-alb → Listeners**, you must see:
+
+```
+HTTPS : 443 → frontend-target-group
+HTTP : 80 → Redirect to HTTPS
+```
+
+If this is visible → **Step 7 is complete**.
+
+---
+
+# Next Step
+
+Next we will connect your **domain DNS**:
+
+```
+hello.vihangam.city
+back.vihangam.city
+```
+
+to the ALBs using
+Amazon Route 53.
+
+This step will make the domains **actually reach the load balancers**.
+
+When ready, we will start **STEP 8 — Domain Routing Setup**.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Step **7 is complete only if the following configuration exists** on your frontend load balancer in
+AWS Application Load Balancer.
+
+---
+
+# Step-7 Final Checklist
+
+Open **Amazon EC2 → Load Balancers → `frontend-alb` → Listeners and rules**.
+
+You must see **two listeners**.
+
+### HTTPS Listener
+
+```
+Protocol: HTTPS
+Port: 443
+Certificate: hello.vihangam.city
+Action: Forward → frontend-target-group
+```
+
+The certificate should come from
+AWS Certificate Manager.
+
+---
+
+### HTTP Listener
+
+```
+Protocol: HTTP
+Port: 80
+Action: Redirect → HTTPS 443
+Status code: 301
+```
+
+This ensures users visiting:
+
+```
+http://hello.vihangam.city
+```
+
+are automatically redirected to:
+
+```
+https://hello.vihangam.city
+```
+
+---
+
+# If These Two Listeners Exist
+
+Then **Step 7 is fully completed**.
+
+Your system entry points now look like this:
+
+```
+Internet
+   │
+   │
+   ├── https://hello.vihangam.city
+   │          │
+   │          ▼
+   │      frontend-alb
+   │          │
+   │          ▼
+   │      frontend-target-group
+   │          │
+   │          ├ frontend-1
+   │          └ frontend-2
+   │
+   └── http://back.vihangam.city
+              │
+              ▼
+          backend-alb
+              │
+              ▼
+          backend-target-group
+              │
+              ├ backend-server-1
+              └ backend-server-2
+```
+
+---
+
+# Next Step — Step 8 (Domain Routing)
+
+Now we connect your domain:
+
+```
+hello.vihangam.city
+back.vihangam.city
+```
+
+to the load balancers using
+Amazon Route 53.
+
+This step will make the domains **actually reach the ALBs**.
+
+---
+
+If Step 7 checklist matches your setup, we can proceed to **STEP 8 — DNS configuration**.

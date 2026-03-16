@@ -1,0 +1,693 @@
+Great. Now we move to **STEP 3 — Launch EC2 Servers**.
+
+We will create **5 servers** using
+Amazon EC2.
+
+Servers we will create:
+
+```
+backend-server-1  (server.go)
+backend-server-2  (server.go)
+service-discovery (servicediscovery.go)
+frontend-1        (frontend hosting)
+frontend-2        (frontend hosting)
+```
+
+All servers will run inside your **vihangam-vpc**.
+
+---
+
+# STEP 3.1 — Open EC2
+
+Go to AWS Console search bar.
+
+Search:
+
+```
+EC2
+```
+
+Open **Amazon EC2 Dashboard**.
+
+Left sidebar click:
+
+```
+Instances
+```
+
+Then click:
+
+```
+Launch Instance
+```
+
+---
+
+# STEP 3.2 — Create Backend Server 1
+
+### Name
+
+```
+backend-server-1
+```
+
+---
+
+### AMI (Operating System)
+
+Choose:
+
+```
+Ubuntu Server 22.04 LTS
+```
+
+Reason:
+
+```
+Best support for Go and WebSocket servers
+```
+
+---
+
+### Instance Type
+
+Select:
+
+```
+t3.micro
+```
+
+This is **free tier eligible** and enough for testing.
+
+---
+
+### Key Pair
+
+Click:
+
+```
+Create new key pair
+```
+
+Name:
+
+```
+vihangam-key
+```
+
+Type:
+
+```
+RSA
+```
+
+Format:
+
+```
+.pem
+```
+
+Click:
+
+```
+Create key pair
+```
+
+Download the file and keep it safe.
+
+---
+
+# STEP 3.3 — Network Settings
+
+Click **Edit** under network.
+
+### VPC
+
+Select:
+
+```
+vihangam-vpc
+```
+
+---
+
+### Subnet
+
+Select **private subnet**.
+
+Example:
+
+```
+private-subnet-1
+```
+
+Backend servers should **not be public**.
+
+---
+
+### Auto assign public IP
+
+Select:
+
+```
+Disable
+```
+
+---
+
+### Security Group
+
+Choose:
+
+```
+Select existing security group
+```
+
+Select:
+
+```
+backend-server-sg
+```
+
+---
+
+# STEP 3.4 — Storage
+
+Leave default:
+
+```
+8 GB gp3
+```
+
+---
+
+# STEP 3.5 — Launch
+
+Click:
+
+```
+Launch instance
+```
+
+Your first backend server will start.
+
+---
+
+# STEP 3.6 — Create Backend Server 2
+
+Repeat **Launch Instance** again.
+
+### Name
+
+```
+backend-server-2
+```
+
+Everything same as previous except:
+
+### Subnet
+
+Choose the **second private subnet**
+
+Example:
+
+```
+private-subnet-2
+```
+
+This ensures **high availability across AZs**.
+
+Launch instance.
+
+---
+
+# STEP 3.7 — Create Service Discovery Server
+
+Launch another instance.
+
+### Name
+
+```
+service-discovery
+```
+
+AMI:
+
+```
+Ubuntu 22.04
+```
+
+Instance type:
+
+```
+t3.micro
+```
+
+Network:
+
+```
+vihangam-vpc
+```
+
+Subnet:
+
+```
+private-subnet-1
+```
+
+Security Group:
+
+```
+backend-server-sg
+```
+
+Launch.
+
+---
+
+# STEP 3.8 — Create Frontend Server 1
+
+Launch instance.
+
+### Name
+
+```
+frontend-1
+```
+
+AMI:
+
+```
+Ubuntu 22.04
+```
+
+Instance type:
+
+```
+t3.micro
+```
+
+Network:
+
+```
+vihangam-vpc
+```
+
+Subnet:
+
+```
+private-subnet-1
+```
+
+Security Group:
+
+```
+frontend-server-sg
+```
+
+Launch.
+
+---
+
+# STEP 3.9 — Create Frontend Server 2
+
+Launch again.
+
+### Name
+
+```
+frontend-2
+```
+
+AMI:
+
+```
+Ubuntu 22.04
+```
+
+Subnet:
+
+```
+private-subnet-2
+```
+
+Security group:
+
+```
+frontend-server-sg
+```
+
+Launch.
+
+---
+
+# After Step 3 You Should Have
+
+Go to **Instances** page.
+
+You must see **5 running servers**:
+
+```
+backend-server-1
+backend-server-2
+service-discovery
+frontend-1
+frontend-2
+```
+
+All should show:
+
+```
+Instance State: Running
+```
+
+---
+
+# Your Infrastructure Now
+
+```
+VPC
+ │
+ ├── Backend Servers
+ │      ├ backend-server-1
+ │      └ backend-server-2
+ │
+ ├── Service Discovery
+ │      └ service-discovery
+ │
+ └── Frontend Servers
+        ├ frontend-1
+        └ frontend-2
+```
+
+These will later connect to:
+
+```
+Backend ALB
+Frontend ALB
+```
+
+---
+
+# Important (Next Step)
+
+Next we will configure **Load Balancers** using
+AWS Application Load Balancer.
+
+We will create:
+
+```
+Backend ALB
+Frontend ALB
+```
+
+Then connect them to the EC2 servers.
+
+---
+
+Before moving to Step 4, confirm:
+
+```
+5 EC2 instances are running
+```
+
+Then we proceed to **STEP 4 — Create Target Groups and ALBs**.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Not **fully** yet. Step 3 has **two small verifications** before we move forward. These checks prevent problems later when we attach the load balancers in
+AWS Application Load Balancer.
+
+---
+
+# Step 3 Completion Checklist
+
+Go to **Amazon EC2 → Instances** and verify the following.
+
+## 1️⃣ Number of Instances
+
+You should see **exactly 5 instances**:
+
+```
+backend-server-1
+backend-server-2
+service-discovery
+frontend-1
+frontend-2
+```
+
+All should show:
+
+```
+Instance State: Running
+Status Check: 2/2 checks passed
+```
+
+Wait until the **status checks turn green**.
+
+---
+
+# 2️⃣ Correct Security Groups
+
+Click each instance and check **Security** tab.
+
+They must be:
+
+| Instance          | Security Group     |
+| ----------------- | ------------------ |
+| backend-server-1  | backend-server-sg  |
+| backend-server-2  | backend-server-sg  |
+| service-discovery | backend-server-sg  |
+| frontend-1        | frontend-server-sg |
+| frontend-2        | frontend-server-sg |
+
+---
+
+# 3️⃣ Correct Subnet Placement
+
+Check **Networking → Subnet**.
+
+Expected distribution:
+
+| Instance          | Subnet           |
+| ----------------- | ---------------- |
+| backend-server-1  | private-subnet-1 |
+| backend-server-2  | private-subnet-2 |
+| service-discovery | private-subnet-1 |
+| frontend-1        | private-subnet-1 |
+| frontend-2        | private-subnet-2 |
+
+This gives **multi-AZ redundancy**.
+
+---
+
+# 4️⃣ Public IP (Important)
+
+Because these are **private servers**, they should show:
+
+```
+Public IPv4: —
+```
+
+or **None**.
+
+That is correct.
+
+Load balancers will access them **internally**.
+
+---
+
+# If All 4 Checks Are Correct
+
+Then **Step 3 is 100% complete**.
+
+Your infrastructure now looks like this:
+
+```
+Internet
+   │
+   ▼
+(ALB coming next)
+   │
+   ▼
+Private Subnets
+   ├ backend-server-1
+   ├ backend-server-2
+   ├ service-discovery
+   ├ frontend-1
+   └ frontend-2
+```
+
+---
+
+# Next Step
+
+Step 4 will create **Target Groups + Load Balancers** in
+AWS Application Load Balancer.
+
+We will create:
+
+```
+backend-target-group
+frontend-target-group
+backend-alb
+frontend-alb
+```
+
+and connect them to the EC2 instances.
+
+---
+
+Confirm these **4 checks are correct**, and then we will proceed to **Step 4**.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Yes — **Step 3 is complete** **if** the following conditions are true in **Amazon EC2**.
+
+## Final Step-3 Checklist
+
+You should have **5 running instances**.
+
+### Backend Layer
+
+```
+backend-server-1
+backend-server-2
+service-discovery
+```
+
+Security Group:
+
+```
+backend-server-sg
+```
+
+Subnet:
+
+```
+Private subnets
+```
+
+Public IP:
+
+```
+None
+```
+
+---
+
+### Frontend Layer
+
+```
+frontend-1
+frontend-2
+```
+
+Security Group:
+
+```
+frontend-server-sg
+```
+
+Subnet:
+
+```
+Private subnets
+```
+
+Public IP:
+
+```
+None
+```
+
+---
+
+### Instance Status
+
+All instances must show:
+
+```
+Running
+2/2 status checks passed
+```
+
+If all of this is correct → **Step 3 is officially finished.**
+
+---
+
+# What We Have Built So Far
+
+Your infrastructure currently looks like this:
+
+```
+VPC
+│
+├── Public Subnets
+│      (Load Balancers will live here)
+│
+└── Private Subnets
+       │
+       ├── backend-server-1
+       ├── backend-server-2
+       ├── service-discovery
+       │
+       ├── frontend-1
+       └── frontend-2
+```
+
+---
+
+# Next Step (Very Important)
+
+Now we build the traffic routing layer using
+AWS Application Load Balancer.
+
+We will create:
+
+```
+backend-target-group
+frontend-target-group
+backend-alb
+frontend-alb
+```
+
+This is the step where:
+
+```
+back.vihangam.city → backend servers
+hello.vihangam.city → frontend servers
+```
+
+start working.
+
+---
+
+When you're ready, say **“Start Step 4”** and we will configure the **Target Groups and Load Balancers** exactly.

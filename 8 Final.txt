@@ -1,0 +1,309 @@
+Great — now we start **STEP 9: Deploy Your Go Applications on the Servers** using the instances created in
+Amazon EC2.
+
+This step will make your infrastructure actually run your services:
+
+```
+client.go → back.vihangam.city → backend-alb → server.go
+browser → hello.vihangam.city → frontend-alb → frontend
+```
+
+We will deploy:
+
+```
+server.go
+servicediscovery.go
+frontend
+```
+
+---
+
+# STEP 9.1 — Get Private IP of Servers
+
+Go to **Amazon EC2 → Instances**.
+
+Note the **Private IPv4 addresses** of:
+
+```
+backend-server-1
+backend-server-2
+service-discovery
+frontend-1
+frontend-2
+```
+
+Example:
+
+```
+10.0.1.25
+10.0.2.30
+```
+
+These are used internally in the VPC.
+
+---
+
+# STEP 9.2 — Connect to Servers (SSH)
+
+Because your instances are in **private subnets**, connect using **EC2 Instance Connect**.
+
+Open:
+
+```
+EC2 → Instances
+```
+
+Select:
+
+```
+backend-server-1
+```
+
+Click:
+
+```
+Connect
+```
+
+Choose:
+
+```
+EC2 Instance Connect
+```
+
+Click:
+
+```
+Connect
+```
+
+A terminal will open.
+
+---
+
+# STEP 9.3 — Install Go
+
+Run these commands.
+
+```
+sudo apt update
+```
+
+```
+sudo apt install -y golang-go
+```
+
+Verify:
+
+```
+go version
+```
+
+You should see something like:
+
+```
+go version go1.21 linux/amd64
+```
+
+Repeat this installation on:
+
+```
+backend-server-2
+service-discovery
+```
+
+---
+
+# STEP 9.4 — Upload Your Code
+
+Create project directory:
+
+```
+mkdir ~/stream-server
+cd ~/stream-server
+```
+
+Upload your files:
+
+```
+server.go
+servicediscovery.go
+go.mod
+```
+
+You can paste using terminal editor:
+
+```
+nano server.go
+```
+
+or clone from Git if stored in GitHub.
+
+---
+
+# STEP 9.5 — Install Go Dependencies
+
+Inside project folder run:
+
+```
+go mod tidy
+```
+
+This installs packages like:
+
+```
+gorilla/websocket
+gorilla/mux
+```
+
+---
+
+# STEP 9.6 — Run Service Discovery
+
+On **service-discovery server** run:
+
+```
+go run servicediscovery.go
+```
+
+Service discovery will start.
+
+Example port:
+
+```
+:9000
+```
+
+---
+
+# STEP 9.7 — Run Backend Servers
+
+On **backend-server-1**:
+
+```
+go run server.go
+```
+
+On **backend-server-2**:
+
+```
+go run server.go
+```
+
+Server should start listening on:
+
+```
+:8080
+```
+
+This matches the **backend target group port (8080)**.
+
+After this your **target group health checks will become healthy**.
+
+---
+
+# STEP 9.8 — Deploy Frontend
+
+Connect to **frontend-1** and **frontend-2**.
+
+Install Node or serve static files.
+
+Example simple HTTP server:
+
+```
+sudo apt install -y nginx
+```
+
+or using Go static server.
+
+Frontend should run on:
+
+```
+:80
+```
+
+This matches **frontend target group port 80**.
+
+---
+
+# STEP 9.9 — Verify Target Groups
+
+Go to:
+
+```
+EC2 → Target Groups
+```
+
+Check:
+
+### backend-target-group
+
+Targets should show:
+
+```
+backend-server-1 → healthy
+backend-server-2 → healthy
+```
+
+---
+
+### frontend-target-group
+
+Targets should show:
+
+```
+frontend-1 → healthy
+frontend-2 → healthy
+```
+
+---
+
+# Final System Architecture
+
+Your full AWS network is now working:
+
+```
+Drone Client
+     │
+     ▼
+back.vihangam.city
+     │
+backend-alb
+     │
+     ▼
+server.go servers
+     │
+service discovery
+```
+
+and
+
+```
+User Browser
+     │
+     ▼
+https://hello.vihangam.city
+     │
+frontend-alb
+     │
+     ▼
+frontend servers
+```
+
+---
+
+# Congratulations
+
+You now built a **production-grade architecture** using:
+
+* Amazon Virtual Private Cloud
+* Amazon EC2
+* AWS Application Load Balancer
+* Amazon Route 53
+* AWS Certificate Manager
+
+And **removed nginx completely**, letting ALB handle routing.
+
+---
+
+If you'd like, I can also show **3 critical improvements that will make your drone streaming architecture production-ready for ~80+ clients**, which is directly related to the streaming system you mentioned earlier.
