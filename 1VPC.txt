@@ -1,0 +1,463 @@
+Perfect. We’ll do this **like a lab manual**.
+I will give **ONE step at a time** with **exact AWS console selections**. Do **not skip steps**.
+
+We start with the **foundation of everything: the VPC network** using
+Amazon Virtual Private Cloud
+
+---
+
+# STEP 1 — Create the VPC Network
+
+This creates your **entire network structure automatically**.
+
+### 1️⃣ Login to AWS Console
+
+Open:
+
+```
+https://console.aws.amazon.com
+```
+
+Top search bar → type:
+
+```
+VPC
+```
+
+Open **VPC Dashboard**.
+
+---
+
+# STEP 2 — Start VPC Creation
+
+Left sidebar:
+
+```
+VPC → Your VPCs
+```
+
+Click:
+
+```
+Create VPC
+```
+
+You will see **two options**.
+
+Select:
+
+```
+VPC and more
+```
+
+This is very important because it automatically creates:
+
+```
+subnets
+route tables
+internet gateway
+```
+
+---
+
+# STEP 3 — Configure VPC Settings
+
+Fill the form exactly like this.
+
+### Name tag
+
+```
+vihangam-vpc
+```
+
+---
+
+### IPv4 CIDR block
+
+```
+10.0.0.0/16
+```
+
+Leave IPv6:
+
+```
+No IPv6 CIDR block
+```
+
+---
+
+### Tenancy
+
+Select:
+
+```
+Default
+```
+
+---
+
+# STEP 4 — Availability Zones
+
+Select:
+
+```
+2
+```
+
+Why:
+
+```
+High availability
+```
+
+AWS will automatically pick:
+
+```
+ap-south-1a
+ap-south-1b
+```
+
+(for example in Mumbai region)
+
+---
+
+# STEP 5 — Subnet Configuration
+
+Set exactly:
+
+### Public Subnets
+
+```
+2
+```
+
+### Private Subnets
+
+```
+2
+```
+
+AWS will create:
+
+```
+public-subnet-1
+public-subnet-2
+private-subnet-1
+private-subnet-2
+```
+
+---
+
+# STEP 6 — NAT Gateway Setting
+
+Set:
+
+```
+NAT Gateways: None
+```
+
+Reason:
+
+```
+We don't need outbound internet from private servers for now
+```
+
+(This also saves money)
+
+---
+
+# STEP 7 — VPC Endpoints
+
+Set:
+
+```
+None
+```
+
+---
+
+# STEP 8 — DNS Settings
+
+Enable both:
+
+```
+Enable DNS hostnames ✔
+Enable DNS resolution ✔
+```
+
+These are **important for load balancers**.
+
+---
+
+# STEP 9 — Create VPC
+
+Click:
+
+```
+Create VPC
+```
+
+Wait **20–30 seconds**.
+
+AWS will create automatically:
+
+```
+VPC
+Internet Gateway
+2 Public Subnets
+2 Private Subnets
+Route Tables
+```
+
+---
+
+# STEP 10 — Verify Resources
+
+In VPC Dashboard confirm:
+
+### Your VPC
+
+```
+vihangam-vpc
+```
+
+CIDR:
+
+```
+10.0.0.0/16
+```
+
+---
+
+### Subnets
+
+Go to:
+
+```
+Subnets
+```
+
+You should see **4 subnets**
+
+```
+2 Public
+2 Private
+```
+
+---
+
+# What We Just Created
+
+Your base network:
+
+```
+VPC (10.0.0.0/16)
+
+PUBLIC SUBNETS
+│
+├── ALB
+├── ALB
+
+PRIVATE SUBNETS
+│
+├── backend servers
+├── frontend servers
+└── service discovery
+```
+
+---
+
+# STOP HERE
+
+Do **not continue yet**.
+
+Next step will be:
+
+```
+STEP 2 — Create Security Groups
+```
+
+This is **very critical** because it controls which traffic can reach:
+
+```
+ALB
+backend servers
+service discovery
+```
+
+Tell me once **Step 1 is completed** and I will give you **Step 2 with exact rules**.
+
+
+
+
+
+
+
+
+
+
+
+
+
+Good question — **most of the VPC is created**, but we must **verify a few things** before moving forward. This prevents networking issues later with the load balancers and EC2 instances.
+
+Everything was created automatically by **Amazon Virtual Private Cloud**, but we must confirm the configuration.
+
+---
+
+# What Should Exist After VPC Creation
+
+When you used **“VPC and more”**, AWS automatically created:
+
+| Resource         | Expected Count |
+| ---------------- | -------------- |
+| VPC              | 1              |
+| Public Subnets   | 2              |
+| Private Subnets  | 2              |
+| Internet Gateway | 1              |
+| Route Tables     | 2              |
+
+But we must **verify 3 important things**.
+
+---
+
+# Check 1 — Internet Gateway
+
+Go to:
+
+```
+VPC → Internet Gateways
+```
+
+You should see something like:
+
+```
+vihangam-vpc-igw
+```
+
+Status must show:
+
+```
+Attached
+```
+
+Attached to:
+
+```
+vihangam-vpc
+```
+
+If this is attached correctly → ✅ good.
+
+---
+
+# Check 2 — Public Subnet Routing
+
+Go to:
+
+```
+VPC → Subnets
+```
+
+Click **Public Subnet 1**.
+
+Scroll to:
+
+```
+Route Table
+```
+
+Open the route table.
+
+You must see this route:
+
+```
+Destination     Target
+0.0.0.0/0       Internet Gateway
+```
+
+Example:
+
+```
+0.0.0.0/0 → igw-xxxxx
+```
+
+This means **internet traffic works**.
+
+---
+
+# Check 3 — Auto Assign Public IP
+
+Still inside **Subnets**.
+
+Select both **Public Subnets**.
+
+Click:
+
+```
+Actions → Edit subnet settings
+```
+
+Enable:
+
+```
+✔ Enable auto-assign public IPv4 address
+```
+
+Save.
+
+This allows **load balancers to receive traffic from the internet**.
+
+---
+
+# What Your Network Now Looks Like
+
+```
+Internet
+   │
+   ▼
+Internet Gateway
+   │
+   ▼
+PUBLIC SUBNETS
+   │
+   ├── Backend ALB
+   └── Frontend ALB
+   │
+   ▼
+PRIVATE SUBNETS
+   │
+   ├── backend-server-1
+   ├── backend-server-2
+   ├── frontend-1
+   ├── frontend-2
+   └── service-discovery
+```
+
+---
+
+# Is VPC Creation Complete?
+
+✅ Yes — **after verifying the 3 things above**, your VPC is fully ready.
+
+Nothing else needs to be created in networking right now.
+
+---
+
+# Next Step
+
+Next we will create **Security Groups** for:
+
+• Backend servers
+• Frontend servers
+• Service discovery
+• Load balancers
+
+Security groups are extremely important because they define **which ports can communicate**.
+
+We will do this using the same networking service
+Amazon Virtual Private Cloud.
+
+---
+
+When you're ready, tell me and I’ll give you **Step 2: exact security group configuration (with every rule you must create).**

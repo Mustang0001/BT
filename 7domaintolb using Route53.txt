@@ -1,0 +1,405 @@
+Great. Now we do **STEP 8 — Connect Your Domain to the Load Balancers** using
+Amazon Route 53.
+
+This step will make these work:
+
+```
+https://hello.vihangam.city  → frontend ALB
+http://back.vihangam.city   → backend ALB
+```
+
+---
+
+# STEP 8.1 — Open Route 53
+
+1. Go to AWS console search.
+2. Search:
+
+```
+Route 53
+```
+
+3. Open **Amazon Route 53**.
+
+Click:
+
+```
+Hosted zones
+```
+
+---
+
+# STEP 8.2 — Open Your Domain
+
+You must see your hosted zone:
+
+```
+vihangam.city
+```
+
+Click it.
+
+Inside you will already see records like:
+
+```
+NS
+SOA
+```
+
+These are default DNS records.
+
+---
+
+# STEP 8.3 — Create Frontend Subdomain
+
+Click:
+
+```
+Create record
+```
+
+Configure exactly like this.
+
+### Record Name
+
+```
+hello
+```
+
+Full domain becomes:
+
+```
+hello.vihangam.city
+```
+
+---
+
+### Record Type
+
+```
+A – IPv4 address
+```
+
+---
+
+### Alias
+
+Enable:
+
+```
+Alias = ON
+```
+
+---
+
+### Route traffic to
+
+Select:
+
+```
+Alias to Application and Classic Load Balancer
+```
+
+Region:
+
+```
+ap-south-1
+```
+
+Then choose:
+
+```
+frontend-alb
+```
+
+Click:
+
+```
+Create record
+```
+
+---
+
+# STEP 8.4 — Create Backend Subdomain
+
+Click:
+
+```
+Create record
+```
+
+### Record Name
+
+```
+back
+```
+
+Full domain becomes:
+
+```
+back.vihangam.city
+```
+
+---
+
+### Record Type
+
+```
+A – IPv4 address
+```
+
+---
+
+### Alias
+
+Enable:
+
+```
+Alias = ON
+```
+
+---
+
+### Route traffic to
+
+Select:
+
+```
+Alias to Application Load Balancer
+```
+
+Choose:
+
+```
+backend-alb
+```
+
+Click:
+
+```
+Create record
+```
+
+---
+
+# After Step 8
+
+Your DNS table should contain:
+
+```
+hello.vihangam.city → frontend-alb
+back.vihangam.city → backend-alb
+```
+
+DNS propagation usually takes:
+
+```
+1–3 minutes
+```
+
+---
+
+# Your Final Network Flow
+
+```
+Internet
+   │
+   │
+   ├── hello.vihangam.city
+   │        │
+   │        ▼
+   │    frontend-alb (HTTPS)
+   │        │
+   │        ▼
+   │    frontend servers
+   │
+   └── back.vihangam.city
+            │
+            ▼
+        backend-alb (HTTP)
+            │
+            ▼
+        backend servers
+```
+
+---
+
+# Step 8 Status
+
+If both DNS records exist → **Step 8 is complete**.
+
+---
+
+# What Is Left
+
+Only **one final step remains** before your system works completely:
+
+### STEP 9 — Deploy and Run Your Go Services
+
+You will:
+
+```
+SSH into servers
+install Go
+upload your code
+run server.go
+run servicediscovery.go
+run frontend
+```
+
+Then your system will start working.
+
+---
+
+If you want, I can now show **Step 9 in a very precise way** so your:
+
+```
+client.go → back.vihangam.city → server.go
+browser → hello.vihangam.city → frontend
+```
+
+works **perfectly without nginx**.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Step **8 is complete only if the DNS records are correctly created** in
+Amazon Route 53.
+
+Use this **final checklist** to confirm.
+
+---
+
+# Step-8 Completion Checklist
+
+Open **Route 53 → Hosted Zones → `vihangam.city`**.
+
+You should see **two new records**.
+
+### Frontend Record
+
+```text
+Name: hello.vihangam.city
+Type: A
+Alias: Yes
+Alias Target: frontend-alb
+```
+
+This routes:
+
+```
+https://hello.vihangam.city
+        ↓
+frontend-alb
+```
+
+---
+
+### Backend Record
+
+```text
+Name: back.vihangam.city
+Type: A
+Alias: Yes
+Alias Target: backend-alb
+```
+
+This routes:
+
+```
+http://back.vihangam.city
+        ↓
+backend-alb
+```
+
+---
+
+# DNS Propagation
+
+After creating records, DNS may take:
+
+```
+1–5 minutes
+```
+
+You can test by opening in browser:
+
+```
+https://hello.vihangam.city
+```
+
+It may show an error now because the frontend server is not running yet, but **the DNS should resolve**.
+
+---
+
+# If Both Records Exist
+
+Then **Step 8 is fully completed**.
+
+Your infrastructure is now **100% built**:
+
+```
+Internet
+   │
+   │
+   ├── hello.vihangam.city
+   │        │
+   │        ▼
+   │    frontend ALB (HTTPS)
+   │        │
+   │        ▼
+   │    frontend servers
+   │
+   └── back.vihangam.city
+            │
+            ▼
+        backend ALB (HTTP)
+            │
+            ▼
+        backend servers
+```
+
+---
+
+# Final Step Remaining
+
+The only thing left now is **deploying your Go applications** on the EC2 instances in
+Amazon EC2.
+
+This will involve:
+
+```
+SSH to servers
+install Go
+copy code
+run server.go
+run servicediscovery.go
+run frontend
+```
+
+After that:
+
+```
+client.go → back.vihangam.city → server.go
+browser → hello.vihangam.city → frontend
+```
+
+will start working.
+
+---
+
+If you want, I can also show you **the exact SSH + deployment commands** so your **Go servers run perfectly behind the load balancers**.

@@ -1,0 +1,322 @@
+Great. Now we start **STEP 6 — Create HTTPS Certificate for the Frontend**.
+
+You only want **HTTPS for the frontend** (`hello.vihangam.city`) and **HTTP for the backend** (`back.vihangam.city`).
+So we will create **only one certificate** using
+AWS Certificate Manager.
+
+---
+
+# STEP 6.1 — Open ACM
+
+1. Go to AWS console search.
+2. Search:
+
+```
+ACM
+```
+
+3. Open **AWS Certificate Manager**.
+
+Make sure the **region is the same** where you created the load balancers.
+
+Example:
+
+```
+Asia Pacific (Mumbai) ap-south-1
+```
+
+This is **very important**, otherwise ALB cannot use the certificate.
+
+---
+
+# STEP 6.2 — Request Certificate
+
+Click:
+
+```
+Request a certificate
+```
+
+Select:
+
+```
+Request a public certificate
+```
+
+Click:
+
+```
+Next
+```
+
+---
+
+# STEP 6.3 — Add Domain Name
+
+Under **Fully qualified domain name** enter:
+
+```
+hello.vihangam.city
+```
+
+Click:
+
+```
+Add another name
+```
+
+Add:
+
+```
+*.vihangam.city
+```
+
+This allows future subdomains like:
+
+```
+back.vihangam.city
+api.vihangam.city
+stream.vihangam.city
+```
+
+---
+
+# STEP 6.4 — Validation Method
+
+Select:
+
+```
+DNS validation
+```
+
+This is the easiest and recommended.
+
+Click:
+
+```
+Next
+```
+
+---
+
+# STEP 6.5 — Review and Request
+
+Click:
+
+```
+Request
+```
+
+Your certificate will now show **Pending validation**.
+
+---
+
+# STEP 6.6 — DNS Validation
+
+Click the certificate you just created.
+
+You will see **two CNAME records**.
+
+Example:
+
+```
+Name:
+_abcd1234.hello.vihangam.city
+
+Value:
+_xyz.acm-validations.aws
+```
+
+You must add these **CNAME records in your DNS provider**.
+
+If your domain is hosted in
+Amazon Route 53:
+
+1. Click **Create records in Route 53** (automatic).
+
+If your domain is somewhere else (GoDaddy, Namecheap etc.):
+
+Add the **CNAME manually**.
+
+---
+
+# STEP 6.7 — Wait for Validation
+
+After adding DNS records:
+
+Wait:
+
+```
+2–5 minutes
+```
+
+Refresh ACM.
+
+Status should change to:
+
+```
+Issued
+```
+
+---
+
+# What We Just Achieved
+
+Now AWS can serve:
+
+```
+https://hello.vihangam.city
+```
+
+Securely using **TLS**.
+
+Flow becomes:
+
+```
+User
+   │
+HTTPS
+   ▼
+Frontend ALB
+   │
+HTTP
+   ▼
+frontend servers
+```
+
+Backend remains **HTTP only**, exactly as you wanted.
+
+---
+
+# Next Step
+
+Next we will:
+
+### STEP 7 — Attach HTTPS Listener to the Frontend ALB
+
+This will make:
+
+```
+https://hello.vihangam.city
+```
+
+work through the load balancer using the certificate.
+
+---
+
+Once the certificate status becomes **ISSUED**, tell me and we will proceed to **Step 7**.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Step **6 is not fully finished yet** until **one important condition** is met in
+AWS Certificate Manager.
+
+---
+
+# Final Step-6 Checklist
+
+Go to **AWS Certificate Manager → Certificates** and verify:
+
+### Certificate Domain
+
+You should see a certificate for:
+
+```text
+hello.vihangam.city
+*.vihangam.city
+```
+
+---
+
+### Status
+
+It must show:
+
+```text
+Issued
+```
+
+If it still shows:
+
+```text
+Pending validation
+```
+
+then Step 6 is **not complete yet**.
+
+You must finish **DNS validation** first.
+
+---
+
+# If DNS Validation Is Pending
+
+Inside the certificate details you will see **CNAME records** like:
+
+```text
+Name:
+_xxxxxxxxx.hello.vihangam.city
+
+Value:
+_xxxxx.acm-validations.aws
+```
+
+These must be added in the DNS zone of your domain using
+Amazon Route 53 (or wherever your domain DNS is hosted).
+
+After adding them:
+
+```text
+Wait 2–5 minutes
+Refresh ACM
+```
+
+Status will change to:
+
+```text
+Issued
+```
+
+---
+
+# When Step 6 Is Fully Complete
+
+Your system will now be able to serve:
+
+```text
+https://hello.vihangam.city
+```
+
+securely.
+
+Backend will remain:
+
+```text
+http://back.vihangam.city
+```
+
+exactly as you planned.
+
+---
+
+# Once Certificate Shows **ISSUED**
+
+Then we move to **STEP 7 — Attach HTTPS Listener to Frontend ALB**.
+
+This step will configure **AWS Application Load Balancer** to use the certificate and serve HTTPS traffic.
+
+So check the certificate status first. If it shows **Issued**, we can immediately proceed to **Step 7**.

@@ -1,0 +1,370 @@
+Good. Now we move to **STEP 2 — Security Groups**.
+Security groups act like **firewalls** for your servers and load balancers.
+
+We will create **4 security groups** inside
+Amazon Virtual Private Cloud.
+
+They will control traffic for:
+
+```
+Frontend ALB
+Backend ALB
+Backend servers (server.go + servicediscovery)
+Frontend servers
+```
+
+Follow **exactly**.
+
+---
+
+# STEP 2.1 — Open Security Groups
+
+Go to AWS console search bar.
+
+Search:
+
+```
+Security Groups
+```
+
+Open it under VPC.
+
+Left sidebar:
+
+```
+Security Groups
+```
+
+Click:
+
+```
+Create security group
+```
+
+---
+
+# STEP 2.2 — Create Frontend ALB Security Group
+
+### Security group name
+
+```
+frontend-alb-sg
+```
+
+### Description
+
+```
+Allow HTTPS traffic from internet
+```
+
+### VPC
+
+Select:
+
+```
+vihangam-vpc
+```
+
+---
+
+## Inbound Rules
+
+Click **Add rule**
+
+### Rule 1
+
+```
+Type: HTTPS
+Port: 443
+Source: Anywhere IPv4
+```
+
+This allows users to open:
+
+```
+https://hello.vihangam.city
+```
+
+---
+
+## Outbound Rules
+
+Leave default:
+
+```
+Allow all traffic
+```
+
+Click:
+
+```
+Create security group
+```
+
+---
+
+# STEP 2.3 — Create Backend ALB Security Group
+
+Click:
+
+```
+Create security group
+```
+
+### Security group name
+
+```
+backend-alb-sg
+```
+
+### Description
+
+```
+Allow HTTP and websocket traffic from clients
+```
+
+### VPC
+
+```
+vihangam-vpc
+```
+
+---
+
+## Inbound Rules
+
+Add rule.
+
+### Rule 1
+
+```
+Type: HTTP
+Port: 80
+Source: Anywhere IPv4
+```
+
+This allows:
+
+```
+client.go → back.vihangam.city
+```
+
+---
+
+## Outbound Rules
+
+Leave default:
+
+```
+Allow all
+```
+
+Click:
+
+```
+Create security group
+```
+
+---
+
+# STEP 2.4 — Create Backend Server Security Group
+
+Click:
+
+```
+Create security group
+```
+
+### Name
+
+```
+backend-server-sg
+```
+
+### Description
+
+```
+Allow traffic from backend ALB
+```
+
+### VPC
+
+```
+vihangam-vpc
+```
+
+---
+
+## Inbound Rules
+
+Add rule.
+
+### Rule 1
+
+```
+Type: Custom TCP
+Port: 8080
+Source: backend-alb-sg
+```
+
+Important:
+
+Instead of IP, choose:
+
+```
+Security Group → backend-alb-sg
+```
+
+This means **only the load balancer can reach the server**.
+
+---
+
+### Rule 2 (SSH)
+
+```
+Type: SSH
+Port: 22
+Source: My IP
+```
+
+This allows you to SSH to servers.
+
+---
+
+## Outbound Rules
+
+Leave default:
+
+```
+Allow all
+```
+
+Click:
+
+```
+Create security group
+```
+
+---
+
+# STEP 2.5 — Create Frontend Server Security Group
+
+Click:
+
+```
+Create security group
+```
+
+### Name
+
+```
+frontend-server-sg
+```
+
+### Description
+
+```
+Allow traffic from frontend ALB
+```
+
+### VPC
+
+```
+vihangam-vpc
+```
+
+---
+
+## Inbound Rules
+
+Add rule.
+
+### Rule 1
+
+```
+Type: HTTP
+Port: 80
+Source: frontend-alb-sg
+```
+
+This means:
+
+```
+Frontend ALB → frontend server
+```
+
+---
+
+### Rule 2
+
+```
+Type: SSH
+Port: 22
+Source: My IP
+```
+
+---
+
+## Outbound Rules
+
+Leave default.
+
+Click:
+
+```
+Create security group
+```
+
+---
+
+# After Step 2 You Should Have
+
+You must see **4 security groups**:
+
+```
+frontend-alb-sg
+backend-alb-sg
+backend-server-sg
+frontend-server-sg
+```
+
+---
+
+# Architecture So Far
+
+```
+Internet
+   │
+   ▼
+Frontend ALB (443)
+   │
+   ▼
+Frontend Servers (80)
+
+Internet
+   │
+   ▼
+Backend ALB (80)
+   │
+   ▼
+Backend Servers (8080)
+```
+
+---
+
+# Do NOT Proceed Yet
+
+Next step will be **STEP 3 — Launching EC2 servers** using
+Amazon EC2.
+
+We will launch:
+
+```
+2 backend servers
+2 frontend servers
+1 service discovery server
+```
+
+and place them in **correct subnets**.
+
+Tell me once **all 4 security groups are created**, then we move to **Step 3**.

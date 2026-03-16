@@ -1,0 +1,855 @@
+TARGET GRP:
+
+
+Great. Now we move to **STEP 4 — Create Target Groups**.
+Target groups are required before creating the load balancers in
+AWS Application Load Balancer.
+
+We will create **two target groups**:
+
+```text
+backend-target-group
+frontend-target-group
+```
+
+These groups tell the load balancer **which EC2 instances to send traffic to** in
+Amazon EC2.
+
+---
+
+# STEP 4.1 — Open Target Groups
+
+1. Go to AWS Console search.
+2. Search:
+
+```
+EC2
+```
+
+3. Open **EC2 Dashboard**.
+4. Scroll left sidebar.
+5. Click:
+
+```
+Load Balancing → Target Groups
+```
+
+6. Click:
+
+```
+Create target group
+```
+
+---
+
+# STEP 4.2 — Create Backend Target Group
+
+### Choose Target Type
+
+Select:
+
+```
+Instances
+```
+
+Click **Next**.
+
+---
+
+### Basic Configuration
+
+Target group name:
+
+```
+backend-target-group
+```
+
+Protocol:
+
+```
+HTTP
+```
+
+Port:
+
+```
+8080
+```
+
+VPC:
+
+```
+vihangam-vpc
+```
+
+Protocol version:
+
+```
+HTTP1
+```
+
+(This supports WebSockets automatically.)
+
+---
+
+### Health Check Settings
+
+Protocol:
+
+```
+HTTP
+```
+
+Health check path:
+
+```
+/
+```
+
+Port:
+
+```
+traffic port
+```
+
+Leave other settings default.
+
+Click:
+
+```
+Next
+```
+
+---
+
+### Register Targets
+
+Select these instances:
+
+```
+backend-server-1
+backend-server-2
+```
+
+Then click:
+
+```
+Include as pending below
+```
+
+Now click:
+
+```
+Create target group
+```
+
+Backend target group is done.
+
+---
+
+# STEP 4.3 — Create Frontend Target Group
+
+Click:
+
+```
+Create target group
+```
+
+---
+
+### Target Type
+
+Select:
+
+```
+Instances
+```
+
+Click **Next**.
+
+---
+
+### Basic Configuration
+
+Target group name:
+
+```
+frontend-target-group
+```
+
+Protocol:
+
+```
+HTTP
+```
+
+Port:
+
+```
+80
+```
+
+VPC:
+
+```
+vihangam-vpc
+```
+
+Protocol version:
+
+```
+HTTP1
+```
+
+---
+
+### Health Check
+
+Protocol:
+
+```
+HTTP
+```
+
+Health check path:
+
+```
+/
+```
+
+Port:
+
+```
+traffic port
+```
+
+Leave rest default.
+
+Click:
+
+```
+Next
+```
+
+---
+
+### Register Targets
+
+Select:
+
+```
+frontend-1
+frontend-2
+```
+
+Click:
+
+```
+Include as pending below
+```
+
+Then click:
+
+```
+Create target group
+```
+
+---
+
+# After Step 4
+
+You should see **two target groups**:
+
+```
+backend-target-group
+frontend-target-group
+```
+
+Each will show **2 registered targets**.
+
+Status may show **unhealthy for now**, which is normal because the servers are not yet running your application.
+
+---
+
+# Architecture So Far
+
+```
+Internet
+   │
+   ▼
+(Load Balancers coming next)
+   │
+   ▼
+Target Groups
+   │
+   ├── backend-target-group
+   │      ├ backend-server-1
+   │      └ backend-server-2
+   │
+   └── frontend-target-group
+          ├ frontend-1
+          └ frontend-2
+```
+
+---
+
+# Next Step
+
+Next we create **two Application Load Balancers** in
+AWS Application Load Balancer:
+
+```
+backend-alb
+frontend-alb
+```
+
+This is where your domains will connect:
+
+```
+back.vihangam.city → backend ALB
+hello.vihangam.city → frontend ALB
+```
+
+---
+
+Once both **target groups are created**, tell me and we will start **STEP 5 — Creating the Load Balancers**.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Yes — **Step 4 is complete** **if the following is true** in **Amazon EC2 → Target Groups**.
+
+## Step-4 Completion Checklist
+
+You should see **two target groups**:
+
+### Backend Target Group
+
+```text
+backend-target-group
+Protocol: HTTP
+Port: 8080
+Targets:
+backend-server-1
+backend-server-2
+```
+
+---
+
+### Frontend Target Group
+
+```text
+frontend-target-group
+Protocol: HTTP
+Port: 80
+Targets:
+frontend-1
+frontend-2
+```
+
+Status may show:
+
+```text
+unhealthy
+```
+
+That is **normal right now** because the Go servers are not running yet.
+
+If these two groups exist → **Step 4 is complete**.
+
+---
+
+# STEP 5 — Create Load Balancers
+
+Now we build the **traffic entry point** using
+AWS Application Load Balancer.
+
+We will create **two ALBs**:
+
+```text
+backend-alb
+frontend-alb
+```
+
+---
+
+# STEP 5.1 — Open Load Balancer Section
+
+1. Go to **Amazon EC2**
+2. Left sidebar → scroll to:
+
+```text
+Load Balancing
+```
+
+3. Click:
+
+```text
+Load Balancers
+```
+
+4. Click:
+
+```text
+Create Load Balancer
+```
+
+---
+
+# STEP 5.2 — Select Load Balancer Type
+
+Choose:
+
+```text
+Application Load Balancer
+```
+
+Click:
+
+```text
+Create
+```
+
+---
+
+# STEP 5.3 — Create Backend Load Balancer
+
+### Name
+
+```
+backend-alb
+```
+
+---
+
+### Scheme
+
+```
+Internet-facing
+```
+
+---
+
+### IP Address Type
+
+```
+IPv4
+```
+
+---
+
+### VPC
+
+Select:
+
+```
+vihangam-vpc
+```
+
+---
+
+### Availability Zones
+
+Select **both public subnets**
+
+Example:
+
+```
+public-subnet-1
+public-subnet-2
+```
+
+This is important because **ALBs must be in public subnets**.
+
+---
+
+### Security Group
+
+Select:
+
+```
+backend-alb-sg
+```
+
+---
+
+### Listener
+
+Protocol:
+
+```
+HTTP
+```
+
+Port:
+
+```
+80
+```
+
+---
+
+### Default Action
+
+Select target group:
+
+```
+backend-target-group
+```
+
+---
+
+Click:
+
+```
+Create Load Balancer
+```
+
+Backend ALB will take **1–2 minutes to provision**.
+
+---
+
+# STEP 5.4 — Create Frontend Load Balancer
+
+Click again:
+
+```
+Create Load Balancer
+```
+
+Select **Application Load Balancer**.
+
+---
+
+### Name
+
+```
+frontend-alb
+```
+
+---
+
+### Scheme
+
+```
+Internet-facing
+```
+
+---
+
+### IP Address Type
+
+```
+IPv4
+```
+
+---
+
+### VPC
+
+```
+vihangam-vpc
+```
+
+---
+
+### Availability Zones
+
+Select:
+
+```
+public-subnet-1
+public-subnet-2
+```
+
+---
+
+### Security Group
+
+Select:
+
+```
+frontend-alb-sg
+```
+
+---
+
+### Listener
+
+Protocol:
+
+```
+HTTP
+```
+
+Port:
+
+```
+80
+```
+
+(Default HTTPS will be added later with ACM.)
+
+---
+
+### Default Action
+
+Select:
+
+```
+frontend-target-group
+```
+
+Click:
+
+```
+Create Load Balancer
+```
+
+---
+
+# After Step 5
+
+Go to **Load Balancers** and you should see:
+
+```text
+backend-alb
+frontend-alb
+```
+
+Both should show:
+
+```text
+State: Active
+```
+
+---
+
+# Your Architecture Now
+
+```
+Internet
+   │
+   │
+   ├── backend-alb
+   │        │
+   │        └── backend-target-group
+   │              ├ backend-server-1
+   │              └ backend-server-2
+   │
+   └── frontend-alb
+            │
+            └── frontend-target-group
+                  ├ frontend-1
+                  └ frontend-2
+```
+
+---
+
+# Next Step (Critical)
+
+Next we connect your **domain**:
+
+```
+back.vihangam.city
+hello.vihangam.city
+```
+
+using
+Amazon Route 53 and
+AWS Certificate Manager.
+
+This is where **HTTPS for frontend** will be added.
+
+---
+
+Confirm once **both ALBs show ACTIVE**, and then we proceed to **Step 6 (Domain + HTTPS setup)**.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Before moving forward, we must **verify that Step 5 (Load Balancers)** is truly complete. These checks are important for your architecture to work correctly with **AWS Application Load Balancer**.
+
+---
+
+# Step-5 Completion Checklist
+
+Go to **Amazon EC2 → Load Balancers** and confirm the following.
+
+## 1️⃣ Two Load Balancers Exist
+
+You should see:
+
+```text
+backend-alb
+frontend-alb
+```
+
+Both must show:
+
+```text
+State: Active
+Scheme: internet-facing
+```
+
+---
+
+# 2️⃣ Correct Subnets
+
+Click each load balancer → **Networking tab**.
+
+They must be attached to **public subnets**:
+
+```text
+public-subnet-1
+public-subnet-2
+```
+
+This allows internet access.
+
+---
+
+# 3️⃣ Correct Security Groups
+
+### backend-alb
+
+Security group should be:
+
+```text
+backend-alb-sg
+```
+
+---
+
+### frontend-alb
+
+Security group should be:
+
+```text
+frontend-alb-sg
+```
+
+---
+
+# 4️⃣ Listener Configuration
+
+Check **Listeners and Rules**.
+
+### backend-alb
+
+```text
+Listener: HTTP
+Port: 80
+Forward to: backend-target-group
+```
+
+---
+
+### frontend-alb
+
+```text
+Listener: HTTP
+Port: 80
+Forward to: frontend-target-group
+```
+
+---
+
+# 5️⃣ Target Groups Attached
+
+Click **Target Groups**.
+
+You should see:
+
+### backend-target-group
+
+Targets:
+
+```text
+backend-server-1
+backend-server-2
+```
+
+---
+
+### frontend-target-group
+
+Targets:
+
+```text
+frontend-1
+frontend-2
+```
+
+Status may still show **unhealthy**, which is **normal until the apps start**.
+
+---
+
+# If All These Are Correct
+
+Then **Step 5 is complete**.
+
+Your network now looks like this:
+
+```
+Internet
+   │
+   │
+   ├── backend-alb
+   │       │
+   │       └── backend-target-group
+   │             ├ backend-server-1
+   │             └ backend-server-2
+   │
+   └── frontend-alb
+           │
+           └── frontend-target-group
+                 ├ frontend-1
+                 └ frontend-2
+```
+
+---
+
+# Next Step — Domain + HTTPS
+
+Now we configure:
+
+• `hello.vihangam.city` → frontend ALB (HTTPS)
+• `back.vihangam.city` → backend ALB (HTTP)
+
+This will involve:
+
+* DNS setup in **Amazon Route 53**
+* SSL certificate for frontend using **AWS Certificate Manager**
+
+---
+
+If the load balancers are **ACTIVE**, we will start **Step 6: ACM Certificate Creation** (this is required before connecting the domain).
